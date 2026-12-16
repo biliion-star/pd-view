@@ -1,0 +1,28 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio</title><style>
+body{margin:0;background:#fff;font:16px/1.75 system-ui,sans-serif;display:grid;place-items:center;height:100vh;height:100dvh;color:#242322;text-align:center;word-break:keep-all}main{padding:24px}b{color:#da291c;font-weight:700;font-size:22px}iframe{border:0;width:100%;height:100%;position:fixed;inset:0}</style></head>
+<body><main><b>포트폴리오</b><p>공유받은 링크 전체를 열어 주세요.</p></main>
+<script>
+const msg=document.querySelector('p');
+async function openDocument(){
+ const code=location.hash.slice(1);
+ if(!/^[A-Za-z0-9_-]{43}$/.test(code))return;
+ msg.textContent='포트폴리오를 불러오고 있습니다.';
+ try{
+ const raw=Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+ const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+ const r=await fetch('./document.bin',{credentials:'omit',referrerPolicy:'no-referrer'});
+ if(!r.ok)throw Error();
+ const data=new Uint8Array(await r.arrayBuffer());
+ const page=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.subarray(12));
+ const view=document.createElement('iframe');
+ view.title=document.title='롯데홈쇼핑 PD 지원 포트폴리오';
+ view.src=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
+ document.body.replaceChildren(view);
+ }catch(e){msg.textContent='공유 링크 전체를 복사해 Chrome 또는 Safari에서 다시 열어 주세요.'}
+}
+window.addEventListener('hashchange',()=>location.reload());
+openDocument();
+</script></body></html>
